@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cricket Mega Auction</title>
+<meta name="claude:search" content="Cricket player auction dashboard. An admin draws players at random, runs bidding and marks them sold; eight team owners log in to see only their own players and balance. Dark stadium-green look with a projector view, eligibility panel and team-wise CSV export. Similar to an IPL mega auction tool.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#06120d;--pan:#0d1f17;--line:#25402f;--gold:#f2c14e;--txt:#f3f1e7;--mut:#8fa89a;--red:#ef4444;--grn:#34d399}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--txt);font-family:Segoe UI,Arial,sans-serif;background:radial-gradient(ellipse at 50% -10%,#1f5a3d 0,#0a2418 40%,var(--bg) 75%)}
+.disp{font-family:Impact,'Arial Narrow',sans-serif;letter-spacing:2px;text-transform:uppercase}
+button,input,select{font:inherit}button{border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer;background:#1b3a2b;color:var(--txt)}button:hover{filter:brightness(1.2)}button:disabled{opacity:.35;cursor:not-allowed}
+.gold{background:var(--gold);color:#241a00}.ok{background:var(--grn);color:#03271a}.bad{background:var(--red);color:#2a0606}
+input,select{background:#08150f;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
+.login{max-width:380px;margin:12vh auto;padding:28px;background:var(--pan);border:1px solid var(--line);border-radius:16px}
+.login h1{margin:0 0 4px;font-size:34px;color:var(--gold)}.login p{color:var(--mut);margin:0 0 18px}.login>*{margin-bottom:12px}
+.bar{display:flex;gap:8px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);background:#04100ac0;flex-wrap:wrap}.bar .sp{flex:1}.tab.on{background:var(--gold);color:#241a00}
+.wrap{padding:18px;max-width:1500px;margin:auto}
+.stage{display:grid;grid-template-columns:minmax(220px,28%) 1fr minmax(250px,28%);gap:2vw;align-items:center;min-height:62vh;padding:2vw}
+.photo{aspect-ratio:3/4;border-radius:20px;border:6px solid var(--cc,#fff);background:#0b1a12 center/cover no-repeat;display:grid;place-items:center;font-size:14vw;color:#ffffff30;box-shadow:0 0 60px var(--cc,#fff)55}
+.photo.spin{animation:pulse .4s infinite alternate}@keyframes pulse{to{filter:brightness(1.7)}}
+.badge{display:inline-block;padding:6px 18px;border-radius:30px;background:var(--cc);color:#111;font-weight:800;font-size:clamp(14px,1.5vw,24px)}
+.pname{font-size:clamp(36px,5.5vw,96px);line-height:1;margin:1.5vh 0;overflow-wrap:anywhere}.role{font-size:clamp(18px,2.2vw,36px);color:var(--cc)}
+.lbl{color:var(--mut);letter-spacing:4px;font-size:clamp(12px,1.2vw,18px);margin-top:1.5vh}.big{font-size:clamp(40px,6vw,100px);color:var(--gold);line-height:1.1}
+.sold{margin-top:2vh;padding:14px 20px;border-radius:14px;background:var(--grn);color:#03271a;font-size:clamp(22px,3vw,48px)}
+.el{display:flex;flex-direction:column;gap:7px}.el h4{margin:0 0 4px;color:var(--mut);letter-spacing:3px;font-size:13px}
+.er{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;border:2px solid transparent}
+.er.y{background:#06402b;border-color:var(--grn);box-shadow:0 0 18px #34d39955}.er.n{background:#3d0b0b;border-color:var(--red);box-shadow:0 0 18px #ef444455}
+.er.top{outline:3px solid var(--gold)}.er b{font-size:clamp(14px,1.5vw,22px)}.er small{display:block;color:#ffd0d0;font-weight:400}
+.tag{font-family:Impact,sans-serif;letter-spacing:1px;font-size:clamp(13px,1.4vw,22px);white-space:nowrap}.y .tag{color:var(--grn)}.n .tag{color:#ff6b6b}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px}.chip{padding:5px 12px;border-radius:20px;border:2px solid var(--cc);font-size:13px}.chip b{color:var(--cc)}
+.ticker{padding:10px 20px;border-top:1px solid var(--line);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px}.card h3{margin:0 0 10px;color:var(--gold)}
+.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.thumb{width:38px;height:48px;border-radius:6px;background:#0b1a12 center/cover;display:inline-block;vertical-align:middle}
+.bal{font-size:clamp(38px,7vw,80px);color:var(--gold)}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--cc);margin-right:8px}
+.mut{color:var(--mut)}
+.adm .stage{min-height:0;padding:1vw 2vw;grid-template-columns:auto 1fr minmax(250px,30%)}.adm .photo{height:34vh;width:auto;font-size:6vw}.adm .pname{font-size:clamp(28px,3.4vw,58px);margin:.8vh 0}.adm .big{font-size:clamp(30px,4vw,64px)}.adm .er{padding:5px 10px}.adm .el{gap:4px}.adm .sold{margin-top:1vh;padding:8px 14px}
+.stat{padding:12px 16px;border-radius:10px;background:#12301f;border:2px solid var(--line);font-size:clamp(16px,1.8vw,26px);font-weight:700}.stat.s{background:#06402b;border-color:var(--grn);color:var(--grn)}.stat.u{background:#3d0b0b;border-color:var(--red);color:#ff8a8a}.stat.b{border-color:var(--gold);color:var(--gold)}
+.mbg{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:50}.mbox{background:var(--pan);border:1px solid var(--gold);border-radius:14px;padding:22px;width:min(92vw,380px)}.mbox p{margin-top:0}
+#toast{display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--gold);color:#241a00;padding:12px 20px;border-radius:10px;font-weight:700;z-index:99;max-width:90vw;white-space:pre-line}
+@media(max-width:900px){.stage{grid-template-columns:1fr}}
+
+.adm{padding-bottom:62px}
+.adm .photo{height:36vh;width:auto}
+.adm .el{gap:3px}.adm .el h4{margin:0 0 2px;font-size:11px}
+.adm .er{padding:3px 8px}.adm .er small{display:none}.adm .er b{font-size:clamp(12px,1.1vw,16px)}.adm .tag{font-size:clamp(10px,1vw,14px)}
+.ad-r{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#04100a;border-top:1px solid var(--gold);padding:6px 12px}
+.ad-r .card{background:none;border:0;box-shadow:none;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ad-r .card h3{display:none}
+.ad-r .row{display:contents}
+.ad-r .stat{flex:0 1 auto;max-width:34%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12px,1.1vw,16px);padding:0 6px 0 0;background:none;border:0;margin:0}
+.ad-r select{flex:0 1 200px;width:auto;padding:6px}
+.ad-r input{flex:0 0 120px;width:120px;padding:6px}
+.ad-r button{font-size:12px;padding:6px 10px;flex:0 0 auto}
+.adm .photo{height:58vh;width:auto}
+.adm .pname{font-size:clamp(34px,4.6vw,84px)}
+.adm .big{font-size:clamp(40px,5.6vw,100px)}
+.adm .el{gap:7px}.adm .el h4{font-size:clamp(12px,1.1vw,16px);margin:0 0 4px}
+.adm .er{padding:9px 14px}.adm .er b{font-size:clamp(16px,1.6vw,26px)}.adm .tag{font-size:clamp(14px,1.4vw,22px)}
+</style></head><body><div id="app"></div><div id="modal"></div><div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const K="cricketAuctionV3",NT=8;
+const PAL={red:"#ef4444",orange:"#fb923c",yellow:"#facc15",green:"#4ade80",teal:"#2dd4bf",blue:"#60a5fa",purple:"#a78bfa",pink:"#f472b6",silver:"#d4d4d8",grey:"#d4d4d8",gray:"#d4d4d8",white:"#f5f5f5",brown:"#b4783c",black:"#9ca3af",cyan:"#22d3ee",maroon:"#be123c",gold:"#f2c14e"},FB=["#ef4444","#fb923c","#facc15","#4ade80","#2dd4bf","#60a5fa","#a78bfa","#f472b6","#d4d4d8","#b4783c"];
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+const colorOf=(n,k)=>/^#[0-9a-f]{3,8}$/i.test(n)?n:PAL[n.toLowerCase()]||FB[k%FB.length];
+function fresh(){return{players:[],cats:[],teams:Array.from({length:NT},(_,i)=>({name:"Team "+(i+1),pass:"team"+(i+1),purse:1000000})),adminPass:"admin123",step:5000,defBase:5000,cur:null}}
+/* ===== ONLINE SETUP: paste your Firebase config here ===== */
+const FB_CONFIG=null;
+let S=fresh(),FBDB=null;
+const applyS=v=>{S=(v&&v.players)?v:fresh();S.defBase=5000;S.players.forEach(p=>{if(p.status!=="sold")p.base=5000})};
+if(FB_CONFIG&&window.firebase){try{firebase.initializeApp(FB_CONFIG);FBDB=firebase.database().ref("auction");FBDB.on("value",s=>{applyS(s.val());render()})}catch(e){FBDB=null}}
+if(!FBDB){try{applyS(JSON.parse(localStorage.getItem(K)))}catch(e){applyS(null)}}
+let who=null;try{who=sessionStorage.getItem("who")}catch(e){}
+let tab="auction",timer=null;if(location.hash==="#projector")who="projector";
+const save=()=>{if(FBDB){FBDB.set(JSON.parse(JSON.stringify(S))).catch(()=>toast("Could not save online – check internet"));return}try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast("Browser storage full – use smaller photos")}};
+addEventListener("hashchange",()=>{if(location.hash==="#projector")who="projector";render()});
+addEventListener("storage",e=>{if(e.key===K){S=JSON.parse(e.newValue);render()}});
+const src=p=>p.photo||(/^(https?:|data:)|\//.test(p.photoRef||"")?p.photoRef:"");
+const spent=t=>S.players.filter(p=>p.team===t).reduce((a,p)=>a+p.price,0),bal=t=>S.teams[t].purse-spent(t);
+const bought=(t,ci)=>S.players.some(p=>p.team===t&&p.cat===ci);
+const minBase=ci=>{const a=S.players.filter(p=>p.cat===ci&&p.status!=="sold").map(p=>p.base);return a.length?Math.min(...a):0};
+function elig(t,P,bid){const cn=S.cats[P.cat].n;if(bought(t,P.cat))return{ok:0,why:"Already has a "+cn+" player"};
+ const b=bal(t);if(b<bid)return{ok:0,why:"Insufficient balance"};let r=0;S.cats.forEach((c,ci)=>{if(ci!==P.cat&&!bought(t,ci))r+=minBase(ci)});
+ if(b-bid<r)return{ok:0,why:"Must keep funds for other categories"};return{ok:1}}
+
+function render(){clearTimeout(timer);const a=$("#app");
+ if(!who){a.innerHTML=`<div class="login"><h1 class="disp">Mega Auction</h1><p>Login to continue</p><select id="u"><option value="admin">Admin</option>${S.teams.map((t,i)=>`<option value="${i}">${esc(t.name)} (Owner)</option>`).join("")}</select>
+ <input id="pw" type="password" placeholder="Password" onkeydown="if(event.key=='Enter')login()"><button class="gold" style="width:100%" onclick="login()">Login</button><div id="err" style="color:var(--red)"></div></div>`;return}
+ if(who==="projector"){a.innerHTML='<div class="adm">'+stage()+'</div><div class="ad-r">'+control()+'</div>';anim();return}
+ if(who==="admin"){a.innerHTML=`<div class="bar"><b class="disp" style="color:var(--gold);font-size:22px">Admin</b>${["auction","results","setup"].map(t=>`<button class="tab ${tab===t?"on":""}" onclick="tab='${t}';render()">${t[0].toUpperCase()+t.slice(1)}</button>`).join("")}
+ <button onclick="window.open(location.href.split('#')[0]+'#projector','_blank')">Open Projector Window ↗</button><span class="sp"></span><button onclick="chpw()">Change password</button><button onclick="logout()">Logout</button></div>
+ ${tab==="auction"?'<div class="adm">'+stage()+'</div><div class="ad-r">'+control()+'</div>':tab==="results"?results():setup()}`;if(tab==="auction")anim();return}
+ const t=+who,sq=S.players.filter(p=>p.team===t);
+ a.innerHTML=`<div class="bar"><b class="disp" style="color:var(--gold);font-size:22px">${esc(S.teams[t].name)}</b><span class="sp"></span><button onclick="chpw()">Change password</button><button onclick="logout()">Logout</button></div>
+ <div class="wrap"><div class="card" style="text-align:center"><div class="mut">BALANCE AMOUNT</div><div class="bal disp">${fmt(bal(t))}</div><div class="mut">Allotted ${fmt(S.teams[t].purse)} · Spent ${fmt(spent(t))} · Players ${sq.length}/${S.cats.length}</div></div>
+ <div class="card" style="margin-top:14px"><h3 class="disp">My Players</h3>${sq.length?`<table>${sq.map(p=>`<tr style="--cc:${S.cats[p.cat].c}"><td><span class="thumb" style="background-image:url('${src(p)}')"></span></td><td><span class="dot"></span>${esc(p.name)}</td><td>${esc(p.role)}</td><td><b>${fmt(p.price)}</b></td></tr>`).join("")}</table>`:`<p class="mut">No players bought yet.</p>`}</div></div>`}
+function login(){const u=$("#u").value,pw=$("#pw").value;if(u==="admin"?pw===S.adminPass:pw===S.teams[+u].pass){who=u;try{sessionStorage.setItem("who",u)}catch(e){}render()}else $("#err").textContent="Wrong password"}
+function logout(){try{sessionStorage.removeItem("who")}catch(e){}who=null;render()}
+function chpw(){modal(`<h3 class="disp" style="color:var(--gold);margin-top:0">Change password</h3><div class="row"><input id="p0" type="password" placeholder="Current password"></div><div class="row"><input id="p1" type="password" placeholder="New password (min 3 characters)"></div><div class="row"><input id="p2" type="password" placeholder="Confirm new password"></div><div class="row"><button class="gold" onclick="savePw()">Save</button><button onclick="closeM()">Cancel</button></div>`)}
+function savePw(){const cur=who==="admin"?S.adminPass:S.teams[+who].pass;if($("#p0").value!==cur)return toast("Wrong current password");const n=$("#p1").value;if(n.length<3)return toast("Minimum 3 characters");if(n!==$("#p2").value)return toast("Passwords do not match");
+ if(who==="admin")S.adminPass=n;else S.teams[+who].pass=n;save();closeM();toast("Password changed ✔")}
+function modal(x){$("#modal").innerHTML=`<div class="mbg"><div class="mbox">${x}</div></div>`}function closeM(){$("#modal").innerHTML=""}
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",3500)}
+function ask(m,cb){window._cb=cb;modal(`<p>${esc(m)}</p><div class="row"><button class="gold" onclick="closeM();_cb()">Yes</button><button onclick="closeM()">Cancel</button></div>`)}
+function resetSales(){S.players.forEach(p=>{p.status="avail";p.team=null;p.price=0});S.cur=null;save();render()}
+
+function stage(){const c=S.cur,P=c&&S.players[c.id];let L,M,R="";
+ if(!P){L=`<div class="photo">?</div>`;M=`<div class="pname disp" style="color:var(--gold)">Mega Auction</div><div class="lbl">${S.players.length?"NEXT PLAYER COMING UP…":"LOAD PLAYERS (ADMIN → SETUP)"}</div>`}
+ else{const cat=S.cats[P.cat],col=cat.c,spin=!c.done&&Date.now()<c.t+3500;
+  const pool=S.players.filter(p=>p.status!=="sold"),nm=spin?pool[Math.floor(Math.random()*pool.length)].name:P.name;
+  L=`<div class="photo ${spin?"spin":""}" style="--cc:${col};${!spin&&src(P)?`background-image:url('${src(P)}')`:""}">${spin||!src(P)?"?":""}</div>`;
+  if(spin)M=`<div style="--cc:${col}"><div class="pname disp">${esc(nm)}</div><div class="lbl">DRAWING NEXT PLAYER…</div></div>`;
+  else{M=`<div style="--cc:${col}"><span class="badge">${esc(cat.n).toUpperCase()} CATEGORY</span><div class="pname disp">${esc(P.name)}</div><div class="role disp">${esc(P.role)}</div><div class="lbl">BASE PRICE ${fmt(P.base)}</div>`+
+   (c.done?(c.team==null?`<div class="sold disp" style="background:var(--red);color:#fff">UNSOLD</div>`:`<div class="lbl">SOLD AMOUNT</div><div class="big disp">${fmt(c.bid)}</div><div class="sold disp">SOLD TO ${esc(S.teams[c.team].name)}</div>`)
+   :`<div class="lbl">CURRENT BID</div><div class="big disp">${fmt(c.bid)}</div><div class="lbl" style="color:var(--txt)">${c.team==null?"NO BIDS YET":"HIGHEST: "+esc(S.teams[c.team].name).toUpperCase()}</div>`)+`</div>`;
+   if(!c.done)R=`<div class="el"><h4>ELIGIBILITY FOR THIS PLAYER</h4>${S.teams.map((t,i)=>{const e=elig(i,P,c.bid);return`<div class="er ${e.ok?"y":"n"} ${c.team===i?"top":""}"><b>${esc(t.name)}</b><span class="tag">${e.ok?"ELIGIBLE ✔":"NOT TO BUY ✖"}${e.ok?"":`<small>${e.why}</small>`}</span></div>`}).join("")}</div>`}}
+ return`<div class="stage">${L}<div>${M}</div><div>${R}</div></div>`}
+function foot(){const sold=S.players.filter(p=>p.team!=null).slice(-6).reverse().map(p=>`${p.name} → ${S.teams[p.team].name} ${fmt(p.price)}`).join("  •  ");
+ return`<div class="chips">${S.cats.map((c,i)=>`<span class="chip" style="--cc:${c.c}"><b>${esc(c.n)}</b> ${S.players.filter(p=>p.cat===i&&p.status==="sold").length}/${S.players.filter(p=>p.cat===i).length} sold</span>`).join("")}</div>`}
+function anim(){if(S.cur&&!S.cur.done&&Date.now()<S.cur.t+3600)timer=setTimeout(render,120)}
+
+function control(){const c=S.cur,P=c&&S.players[c.id],live=c&&!c.done,left=S.players.filter(p=>p.status!=="sold").length,d=live?"":"disabled";
+ const tn=i=>esc(S.teams[i].name);let st,cl="";
+ if(!c){st="No player drawn yet – press DRAW";}else if(live){st=c.team==null?`${esc(P.name)} · no bids yet · base ${fmt(c.bid)}`:`HIGHEST BIDDER: ${tn(c.team)} · ${fmt(c.bid)}`;cl="b"}
+ else if(c.team==null){st=`${esc(P.name)} – UNSOLD`;cl="u"}else{st=`✔ SOLD: ${esc(P.name)} → ${tn(c.team)} for ${fmt(c.bid)}`;cl="s"}
+ const log=S.players.filter(p=>p.team!=null).reverse();
+ return`<div class="card"><h3 class="disp">Admin control</h3><div class="stat ${cl}">${st}</div>
+ <div class="row"><button class="gold" style="font-size:17px" ${live||!left?"disabled":""} onclick="draw()">🎲 DRAW NEXT PLAYER (random · ${left} left)</button></div>
+ <div class="row"><select id="bt" ${d} onchange="setTeam(this.value)"><option value="">Highest bidder (team)…</option>${S.teams.map((t,i)=>{const e=live?elig(i,P,c.bid):{ok:1};return`<option value="${i}" ${live&&c.team===i?"selected":""} ${e.ok?"":"disabled"}>${esc(t.name)}${e.ok?"":" – not eligible"}</option>`}).join("")}</select>
+ <button ${d} onclick="bid(S.step)">+${fmt(S.step)}</button></div>
+ <div class="row"><input id="cb" type="number" ${d} placeholder="Custom bid amount"><button ${d} onclick="bid(0,+$('#cb').value)">Set bid</button><button class="ok" ${d} onclick="sell()">Sold</button><button class="bad" ${d} onclick="unsold()">Unsold</button><button ${c&&c.done?"":"disabled"} onclick="waMsg()">WhatsApp msg</button></div></div>`}
+function waText(ti){const c=S.cur,P=c&&S.players[c.id];if(!P||!c.done)return"";const cat=S.cats[P.cat].n;
+ if(ti==null){return c.team==null?"❌ UNSOLD: "+P.name+" ("+cat+", "+P.role+")":"✅ SOLD: "+P.name+" ("+cat+", "+P.role+")\nTeam: "+S.teams[c.team].name+"\nAmount: "+fmt(c.bid)}
+ const t=S.teams[ti],sq=S.players.filter(p=>p.team===ti).sort((a,b)=>a.cat-b.cat);
+ const last=c.team===ti?"🎉 You bought: "+P.name+" ("+cat+") for "+fmt(c.bid):(c.team==null?"Last player: "+P.name+" – unsold":"Last player: "+P.name+" – sold to another team");
+ const L=["*"+t.name+" – auction update*","",last,"","Balance: *"+fmt(bal(ti))+"*","Spent: "+fmt(spent(ti)),"Players: "+sq.length+"/"+S.cats.length];
+ if(sq.length){L.push("","*Your players*");sq.forEach(p=>L.push("• "+S.cats[p.cat].n+": "+p.name+" – "+fmt(p.price)))}
+ return L.join("\n")}
+function waMsg(){if(!S.cur||!S.cur.done){toast("Sell or mark unsold first");return}
+ modal(`<h3 class="disp" style="color:var(--gold);margin-top:0">WhatsApp message</h3><select id="wto" onchange="waPick()"><option value="">Group – sale result only (no balances)</option>${S.teams.map((t,i)=>`<option value="${i}">Private to ${esc(t.name)}</option>`).join("")}</select>
+ <textarea id="wat" style="width:100%;height:240px;margin-top:10px;font:14px monospace;background:#08150f;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px"></textarea>
+ <div class="row"><button class="ok" onclick="copyWa()">Copy</button><button onclick="waOpen()">Open WhatsApp</button><button onclick="closeM()">Close</button></div>`);waPick()}
+function waPick(){const v=$("#wto").value;$("#wat").value=waText(v===""?null:+v)}
+function waOpen(){const v=$("#wto").value,t=$("#wat").value;if(v===""){window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");return}
+ const ph=(S.teams[+v].phone||"").replace(/\D/g,"");if(!ph){toast("Add this owner's WhatsApp number in Setup first");return}window.open("https://wa.me/"+ph+"?text="+encodeURIComponent(t),"_blank")}
+function copyWa(){const t=$("#wat");t.select();const ok=()=>toast("Copied ✔");try{navigator.clipboard.writeText(t.value).then(ok,()=>{document.execCommand("copy");ok()})}catch(e){document.execCommand("copy");ok()}}
+function draw(){let pool=S.players.filter(p=>p.status==="avail");if(!pool.length)pool=S.players.filter(p=>p.status==="unsold");if(!pool.length)return;
+ const p=pool[Math.floor(Math.random()*pool.length)];S.cur={id:p.id,bid:p.base,team:null,done:false,t:Date.now()};save();render()}
+function setTeam(v){S.cur.team=v===""?null:+v;save();render()}
+function bid(add,abs){const c=S.cur,P=S.players[c.id],t=$("#bt").value;if(t===""){toast("Select the highest bidder first");return}
+ const nv=abs||c.bid+add;if(nv<P.base){toast("Bid is below base price");return}const e=elig(+t,P,nv);if(!e.ok){toast(S.teams[+t].name+" cannot bid "+fmt(nv)+": "+e.why);return}c.team=+t;c.bid=nv;save();render()}
+function sell(){const c=S.cur,P=S.players[c.id];if(c.team==null){toast("Select the highest bidder");return}const e=elig(c.team,P,c.bid);if(!e.ok){toast(e.why);return}
+ P.status="sold";P.team=c.team;P.price=c.bid;c.done=true;save();render()}
+function unsold(){const c=S.cur,P=S.players[c.id];P.status="unsold";c.team=null;c.done=true;save();render()}
+
+function setup(){return`<div class="wrap"><div class="grid"><div class="card"><h3 class="disp">1 · Upload players CSV</h3><p class="mut">Columns: Player Name, Category Colour, Player Role, Player Photo, Base Price. Photo can be a URL or a file name (upload the images below).</p>
+ <div class="row"><input type="file" accept=".csv" onchange="importCSV(this.files[0])"></div><div class="row"><button onclick="template()">Download CSV template</button><button onclick="demo()">Load demo data</button></div>
+ <p class="mut">Players: <b>${S.players.length}</b> · Categories: <b>${S.cats.length}</b> ${S.cats.map(c=>`<span style="color:${c.c}">● ${esc(c.n)}(${S.players.filter(p=>S.cats[p.cat]===c).length})</span>`).join(" ")}</p>
+ <h3 class="disp" style="margin-top:16px">2 · Upload photos (select many)</h3><div class="row"><input type="file" accept="image/*" multiple onchange="photos(this.files)"></div>
+ <p class="mut">Photos matched: ${S.players.filter(p=>src(p)).length}/${S.players.length}</p></div>
+ <div class="card"><h3 class="disp">Teams · purse · owner password reset</h3><div class="row mut"><span>Team name</span><span>Password</span><span>Purse ₹</span></div>
+ ${S.teams.map((t,i)=>`<div class="row"><input value="${esc(t.name)}" onchange="S.teams[${i}].name=this.value;save()"><input value="${esc(t.pass)}" onchange="S.teams[${i}].pass=this.value;save()"><input type="number" value="${t.purse}" onchange="S.teams[${i}].purse=+this.value;save()"><input placeholder="WhatsApp no. e.g. 919876543210" value="${esc(t.phone||"")}" onchange="S.teams[${i}].phone=this.value;save()"></div>`).join("")}
+ <div class="row"><label>Admin password<input value="${esc(S.adminPass)}" onchange="S.adminPass=this.value;save()"></label><label>Bid step ₹<input type="number" value="${S.step}" onchange="S.step=+this.value;save()"></label></div>
+ <button class="bad" onclick="ask('Reset all sales (keep players)?',resetSales)">Reset all sales</button></div></div></div>`}
+function parseCSV(t){const r=[];let row=[],f="",q=0;t=t.replace(/^\uFEFF/,"");for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=0}else f+=c}else if(c=='"')q=1;else if(c==","){row.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(f);f="";if(row.some(x=>x.trim()))r.push(row);row=[]}else f+=c}row.push(f);if(row.some(x=>x.trim()))r.push(row);return r}
+function importCSV(file){if(!file)return;if(S.players.some(p=>p.status==="sold"))ask("This replaces players and clears sales. Continue?",()=>doImport(file));else doImport(file)}
+function doImport(file){ const fr=new FileReader();fr.onload=()=>{const rows=parseCSV(fr.result),h=rows[0].map(x=>x.toLowerCase()),ix=k=>h.findIndex(x=>k.some(y=>x.includes(y)));
+ const i={n:ix(["name"]),c:ix(["colo","categ"]),r:ix(["role"]),p:ix(["photo","image"]),b:ix(["price","band","base"])};if(i.n<0||i.c<0){toast("CSV needs 'Player Name' and 'Category Colour' columns");return}
+ const cats=[],pl=[];rows.slice(1).forEach(r=>{const cn=(r[i.c]||"").trim();if(!(r[i.n]||"").trim()||!cn)return;let ci=cats.findIndex(x=>x.n.toLowerCase()===cn.toLowerCase());if(ci<0){cats.push({n:cn,c:colorOf(cn,cats.length)});ci=cats.length-1}
+  pl.push({id:pl.length,name:r[i.n].trim(),cat:ci,role:(r[i.r]||"").trim(),photoRef:(r[i.p]||"").trim(),photo:"",base:5000,status:"avail",team:null,price:0})});
+ S.players=pl;S.cats=cats;S.cur=null;save();render();const odd=cats.filter((c,k)=>pl.filter(p=>p.cat===k).length!==NT).map(c=>c.n);
+ toast(pl.length+" players, "+cats.length+" categories loaded."+(odd.length?"\nNote: these categories do not have exactly "+NT+" players: "+odd.join(", "):""))};fr.readAsText(file)}
+function photos(files){const ps=[...files].map(f=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=360;c.height=480;const s=Math.max(360/im.width,480/im.height);
+ c.getContext("2d").drawImage(im,(360-im.width*s)/2,(480-im.height*s)/2,im.width*s,im.height*s);const d=c.toDataURL("image/jpeg",.75),fn=f.name.toLowerCase(),bn=fn.replace(/\.[^.]+$/,"");
+ S.players.forEach(p=>{const ref=(p.photoRef||"").toLowerCase().split("/").pop();if(ref&&(ref===fn||ref===bn))p.photo=d});res()};im.onerror=res;im.src=r.result};r.readAsDataURL(f)}));Promise.all(ps).then(()=>{save();render()})}
+function dl(n,t){
+  try{
+    const blob=new Blob(["\uFEFF"+t],{type:"text/csv;charset=utf-8;"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;a.download=n;document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(e){
+    if(typeof claude!=="undefined"&&claude.use){
+      claude.use("downloads").then(DL=>DL.save({filename:n,data:"\uFEFF"+t})).catch(()=>toast("Download failed"));
+    }else{
+      toast("Download failed");
+    }
+  }
+}
+const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+function template(){dl("players_template.csv","Player Name,Category Colour,Player Role,Player Photo,Base Price\nVirat,Red,Batsman,virat.jpg,50000\nBumrah,Blue,Bowler,https://example.com/bumrah.jpg,40000")}
+function demo(){const cn=["Red","Orange","Yellow","Green","Teal","Blue","Purple","Pink","Silver"],ro=["Batsman","Bowler","All-rounder","Wicketkeeper"];S.cats=cn.map((n,i)=>({n,c:colorOf(n,i)}));S.players=[];
+ cn.forEach((n,ci)=>{for(let k=1;k<=8;k++)S.players.push({id:S.players.length,name:n+" Player "+k,cat:ci,role:ro[k%4],photoRef:"",photo:"",base:5000,status:"avail",team:null,price:0})});S.cur=null;save();render()}
+function teamRows(i){const t=S.teams[i];const r=S.players.filter(p=>p.team===i).sort((a,b)=>a.cat-b.cat).map(p=>[t.name,S.cats[p.cat].n,p.name,p.role,p.base,p.price]);return r}
+function teamCSV(i){const H="Team,Category,Player,Role,Base Price,Sold Price\n",r=teamRows(i);return H+r.map(x=>x.map(q).join(",")).join("\n")+`\n${q(S.teams[i].name)},,"TOTAL SPENT",,,${spent(i)}\n${q(S.teams[i].name)},,"BALANCE",,,${bal(i)}`}
+function allCSV(){return"Team,Category,Player,Role,Base Price,Sold Price\n"+S.teams.map((t,i)=>teamRows(i).map(x=>x.map(q).join(",")).join("\n")+(teamRows(i).length?"\n":"")+`${q(t.name)},,"TOTAL SPENT",,,${spent(i)}\n${q(t.name)},,"BALANCE",,,${bal(i)}\n`).join("\n")+"\nUNSOLD PLAYERS\n"+S.players.filter(p=>p.status!=="sold").map(p=>[ "",S.cats[p.cat].n,p.name,p.role,p.base,""].map(q).join(",")).join("\n")}
+function results(){return`<div class="wrap"><div class="row"><button class="gold" onclick="dl('auction_all_teams.csv',allCSV())">⬇ Download all teams CSV</button></div><div class="grid">
+ ${S.teams.map((t,i)=>{const sq=S.players.filter(p=>p.team===i).sort((a,b)=>a.cat-b.cat);return`<div class="card"><h3 class="disp">${esc(t.name)}</h3><div class="mut">${sq.length}/${S.cats.length} players · Spent ${fmt(spent(i))} · Balance <b style="color:var(--gold)">${fmt(bal(i))}</b></div>
+ <table>${sq.map(p=>`<tr style="--cc:${S.cats[p.cat].c}"><td><span class="dot"></span>${esc(p.name)}</td><td>${esc(p.role)}</td><td>${fmt(p.price)}</td></tr>`).join("")}</table><div class="row"><button onclick="dl('${esc(t.name).replace(/\W+/g,"_")}.csv',teamCSV(${i}))">⬇ ${esc(t.name)} CSV</button></div></div>`}).join("")}</div></div>`}
+try{render()}catch(e){document.getElementById("app").innerHTML='<div style="padding:30px;color:#fff;font-family:Arial"><h2>Could not start the auction page</h2><p>Error: '+(e&&e.message||e)+'</p><p>Please send this message to the admin.</p></div>'}
+window.addEventListener("error",function(ev){if(!document.querySelector("#errbox")){var d=document.createElement("div");d.id="errbox";d.style.cssText="position:fixed;bottom:0;left:0;right:0;background:#7f1d1d;color:#fff;padding:10px;font:14px Arial;z-index:999";d.textContent="Script problem: "+(ev.message||"unknown");document.body.appendChild(d)}});
+</script></body></html>
